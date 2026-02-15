@@ -1,0 +1,45 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-15T07:43:09.876Z",
+  "summary": "Backend resetAdminState() was changed to allow any non-anonymous caller to reset admin state and to clear access control state, but frontend changes appear to remove/bypass the existing admin bootstrap gate flow rather than preserving it, and unrelated migration/upgrade logic was added.",
+  "missing_requirements": [
+    {
+      "id": "REQ-19",
+      "requirement": "Keep the existing frontend admin reset UI flow, and ensure: (1) on reset failure the UI shows an English toast with the most specific backend error/trap message; (2) on reset success the UI transitions from \"Access Restricted\" to the \"Initial Setup\" claim-admin screen after bootstrap status refresh (no reload).",
+      "reason": "The diff summary indicates the admin bootstrap gate was removed from the main app wrapper to allow all authenticated users direct access, which does not demonstrate preserving the existing \"Access Restricted\"/\"Initial Setup\" gating flow or the specified post-reset transition behavior and error/toast handling.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend-file-summaries.txt (entry for frontend/src/App.tsx)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Introduced a migration module and wired actor upgrades to a migration that reinitializes access control state and clears hasBootstrappedAdmin on upgrade.",
+      "reason": "The BuildRequest only asks to change resetAdminState behavior and related frontend messaging/flow; it does not request adding upgrade migration logic or forcibly resetting admin state during migrations.",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo (\"with migration = Migration.run\")"
+      ]
+    },
+    {
+      "description": "Removed/bypassed the admin bootstrap gate from the main application routing/layout so all authenticated users can directly access the app.",
+      "reason": "The BuildRequest explicitly says to keep the existing frontend admin reset UI flow; removing the gate is an unrequested behavioral change and likely undermines the intended restricted/initial-setup screens and transitions.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend-file-summaries.txt (entry for frontend/src/App.tsx)"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/AdminBootstrapGate.tsx",
+    "frontend/src/hooks/bootstrap.ts",
+    "project_state.json"
+  ]
+}

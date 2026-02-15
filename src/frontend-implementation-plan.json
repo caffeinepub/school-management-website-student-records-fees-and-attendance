@@ -1,0 +1,32 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Improve admin reset UX messaging and automatic post-reset transition",
+  "requirements": [
+    {
+      "id": "REQ-19",
+      "summary": "Keep the existing admin reset UI flow while ensuring English toasts display the most specific backend failure message and the UI automatically transitions to Initial Setup after a successful reset.",
+      "acceptanceCriteria": [
+        "If resetAdminState() fails, the UI displays an English toast with the most specific available error message.",
+        "If resetAdminState() succeeds, the UI transitions from the \"Access Restricted\" screen to the \"Initial Setup\" claim-admin screen after bootstrap status refresh (no manual page reload required)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/utils/actorError.ts",
+          "operation": "create",
+          "description": "Add a small shared helper to extract the most specific English error message from actor call failures (e.g., unwrap common agent/replica error shapes and fall back to Error.message / stringification). Use this to surface backend trap messages accurately. Verify the selected authorization component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminBootstrapGate.tsx",
+          "operation": "modify",
+          "description": "Update reset/claim error handling to use the shared actor-error extractor so toast messaging reliably shows the backend trap message when available (in English). Ensure the reset success path triggers/awaits a bootstrap-status refresh so the component transitions from \"Access Restricted\" to \"Initial Setup\" without a manual reload. Verify the selected authorization component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/bootstrap.ts",
+          "operation": "modify",
+          "description": "Strengthen the resetAdminState mutation to force a prompt bootstrap-status refresh after success (invalidate + explicit refetch of the bootstrapStatus query) so the AdminBootstrapGate rerenders into the Initial Setup view immediately. Keep retry behavior consistent with existing queries/mutations. Verify the selected authorization component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

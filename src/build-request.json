@@ -1,0 +1,87 @@
+{
+  "kind": "build_request",
+  "title": "Allow removing/resetting admin bootstrap state (even when caller is not admin)",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-17",
+      "text": "Update the backend admin reset behavior so a signed-in (non-anonymous) caller can successfully remove/reset the current admin bootstrap state even if they are not currently an admin, instead of trapping with \"Unauthorized: Only admins can perform admin reset\".",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Remove admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a non-admin signed-in user calls resetAdminState(), the call succeeds (does not trap with an Unauthorized error).",
+        "When an anonymous caller attempts to call resetAdminState(), the backend rejects the call with a clear Unauthorized-style error message."
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Ensure resetAdminState fully clears admin authorization so that after a reset, any previously-admin principals no longer retain admin privileges, and getBootstrapStatus() reports that no admin exists.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "Remove admin",
+          "the backend currently allows **only an existing admin** to call resetAdminState."
+        ]
+      },
+      "acceptanceCriteria": [
+        "After resetAdminState() succeeds, getBootstrapStatus() returns alreadyHasAdmin=false for subsequent calls.",
+        "After resetAdminState() succeeds, a previously-admin principal is no longer considered an admin by the backend authorization checks (e.g., isAuthorizedForAdminRole() returns false for that principal).",
+        "After resetAdminState() succeeds, a user can call bootstrapFirstAdmin() again and becomes the new admin."
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Keep the existing frontend admin reset UI flow, but ensure the user-facing error/toast messaging remains in English and accurately reflects backend failures (e.g., show the backend trap message when reset fails).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "Does not work",
+          "Remove admin"
+        ]
+      },
+      "acceptanceCriteria": [
+        "If resetAdminState() fails, the UI displays an English toast with the most specific available error message.",
+        "If resetAdminState() succeeds, the UI transitions from the \"Access Restricted\" screen to the \"Initial Setup\" claim-admin screen after bootstrap status refresh (no manual page reload required)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Do not modify any files under frontend/src/components/ui or any other frontend immutable paths listed in SYSTEM_CONTEXT.",
+    "Use English for any user-facing text."
+  ],
+  "nonGoals": [
+    "Adding third-party authentication providers (only Internet Identity is supported).",
+    "Implementing multi-admin management or an admin invitation/grant flow beyond the existing bootstrap + reset mechanism.",
+    "Adding external databases or services."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 9,
+  "summary": "Build a school management website to manage student records, fees, and attendance.",
+  "architectural_notes": [
+    "Authorization uses Internet Identity principals; store an admin role/allowlist in backend and provide an initial admin bootstrap flow (e.g., first signed-in user becomes admin).",
+    "Admin reset flow: implement a safe mechanism to clear the admin allowlist/bootstrap state (e.g., guarded dev-only endpoint, or a strongly restricted recovery method) so the next login can claim admin again.",
+    "Admin reset/recovery endpoint authorization currently blocks non-admin callers; decide/implement intended policy (e.g., allow reset when no admin exists, or provide a strongly restricted recovery-only reset) so users can actually clear/remove the admin state when locked out."
+  ],
+  "known_issues": [
+    "Attempt to 'Reset admin setup' failed to complete (build/runtime reported: 'AI was unable to fulfill your request').",
+    "Admin reset button/flow still fails because backend resetAdminState is restricted to existing admins; when user is not admin they cannot 'remove admin' / reset bootstrap state (Unauthorized)."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-sign-in-and-a-basic-authenticated-app-shell-so-only-signed-in-users-can-access-the-school-management-features-student-records-fee-management-attendance",
+      "title": "Implement Internet Identity sign-in and a basic authenticated app shell so only signed-in users can access the school management features (student records, fee management, attendance).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-student-records-ui-that-allows-users-to-add-edit-view-and-search-filter-students",
+      "title": "Build a Student Records UI that allows users to add, edit, view, and search/filter students.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-fees-ui-to-manage-charges-and-payments-and-display-per-student-fee-history-and-balance",
+      "title": "Build a Fees UI to manage charges and payments and display per-student fee history and balance.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-an-attendance-ui-to-take-daily-attendance-and-review-attendance-history",
+      "title": "Build an Attendance UI to take daily attendance and review attendance history.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-simple-dashboard-page-summarizing-key-stats-e-g-total-active-students-fees-collected-in-a-selected-period-today-s-attendance-counts",
+      "title": "Add a simple Dashboard page summarizing key stats (e.g., total active students, fees collected in a selected period, today’s attendance counts).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-coherent-consistent-visual-theme-and-layout-suitable-for-a-school-admin-web-app-avoid-blue-purple-including-typography-spacing-and-component-styling-across-all-pages",
+      "title": "Apply a coherent, consistent visual theme and layout suitable for a school admin web app (avoid blue/purple), including typography, spacing, and component styling across all pages.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-the-required-generated-images-to-the-frontend-as-static-assets-and-use-them-in-the-ui-e-g-header-logo-area-and-or-login-screen-store-them-under-frontend-public-assets-generated",
+      "title": "Add the required generated images to the frontend as static assets and use them in the UI (e.g., header/logo area and/or login screen). Store them under frontend/public/assets/generated.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-authenticated-app-container-the-root-app-wrapper-at-html-body-div-div-to-handle-the-admin-bootstrap-flow-after-a-user-logs-in-if-no-admin-exists-yet-show-an-in-app-admin-setup-prompt-that-lets-the-logged-in-user-claim-admin-privileges-if-an-admin-already-exists-and-the-user-is-not-an-admin-show-a-clear-read-only-message-explaining-they-must-ask-an-existing-admin-to-grant-access",
+      "title": "Update the authenticated app container (the root app wrapper at /html/body/div/div) to handle the admin bootstrap flow: after a user logs in, if no admin exists yet, show an in-app admin setup prompt that lets the logged-in user claim admin privileges; if an admin already exists and the user is not an admin, show a clear read-only message explaining they must ask an existing admin to grant access.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-ui-control-on-the-access-restricted-not-authorized-screen-that-allows-the-user-to-reset-admin-setup-with-an-explicit-confirmation-step-then-refresh-the-bootstrap-status-and-show-the-initial-setup-claim-admin-screen-when-reset-succeeds",
+      "title": "Add a UI control on the “Access Restricted / Not Authorized” screen that allows the user to reset admin setup with an explicit confirmation step, then refresh the bootstrap status and show the Initial Setup claim-admin screen when reset succeeds.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-react-query-hooks-mutations-for-the-new-backend-admin-reset-api-and-ensure-all-role-bootstrap-related-queries-are-invalidated-after-a-successful-reset",
+      "title": "Add React Query hooks/mutations for the new backend admin-reset API and ensure all role/bootstrap-related queries are invalidated after a successful reset.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-keep-the-existing-frontend-admin-reset-ui-flow-but-ensure-the-user-facing-error-toast-messaging-remains-in-english-and-accurately-reflects-backend-failures-e-g-show-the-backend-trap-message-when-reset-fails",
+      "title": "Keep the existing frontend admin reset UI flow, but ensure the user-facing error/toast messaging remains in English and accurately reflects backend failures (e.g., show the backend trap message when reset fails).",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Create a school management website with modules for student records, fee management, and attendance tracking.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Create backend data models and stable storage for student records, including create/read/update/archive (soft-delete) operations.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Create backend fee management capabilities to record fee invoices/charges and payments per student, and compute balances.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Create backend attendance tracking to mark attendance per student per date (e.g., present/absent/late) and query attendance by student and by date.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Add an admin role assignment/setup flow so the user can be made an admin (e.g., first logged-in Internet Identity principal becomes admin, with an admin setup screen).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Add backend support to bootstrap the first admin using the currently authenticated Internet Identity principal (no password). Provide a public API that (1) indicates whether any admin already exists and whether the caller is an admin, and (2) allows the caller to claim the initial admin role only if no admins exist yet.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Provide an 'admin setup reset' capability that clears the existing admin assignment so the next logged-in Internet Identity principal can claim initial admin again (intended for recovery/dev scenarios).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Add a backend recovery API to reset the admin bootstrap state so the next logged-in Internet Identity principal can claim admin again.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Ensure the admin reset fully clears any existing admin authorization so that previous admin principals no longer retain admin privileges after a reset.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Update the backend admin reset behavior so a signed-in (non-anonymous) caller can successfully remove/reset the current admin bootstrap state even if they are not currently an admin, instead of trapping with \"Unauthorized: Only admins can perform admin reset\".",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Ensure resetAdminState fully clears admin authorization so that after a reset, any previously-admin principals no longer retain admin privileges, and getBootstrapStatus() reports that no admin exists.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "School Management Website: Student Records, Fees, and Attendance",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
